@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Master data kendaraan (misal: Honda Brio, Toyota Avanza)
+model Vehicle {
+  id        Int      @id @default(autoincrement())
+  brand     String
+  model     String
+  createdAt DateTime @default(now())
+
+  listings Listing[]
+
+  @@unique([brand, model])
+}
+
+// Satu baris = satu listing/iklan hasil scraping dari marketplace
+model Listing {
+  id           Int      @id @default(autoincrement())
+  vehicleId    Int
+  vehicle      Vehicle  @relation(fields: [vehicleId], references: [id])
+  year         Int
+  price        BigInt
+  mileageKm    Int?
+  city         String
+  region       String   @default("Jawa Barat")
+  source       String // "olx", "mobil123", "carsome", dst
+  sourceUrl    String   @unique
+  condition    String? // "bekas", "baru"
+  scrapedAt    DateTime @default(now())
+
+  @@index([vehicleId, year, region])
+  @@index([source])
+}
+
+// Hasil agregasi harian/mingguan (di-generate dari Listing, bukan input manual)
+model PriceAggregate {
+  id           Int      @id @default(autoincrement())
+  vehicleId    Int
+  year         Int
+  region       String
+  avgPrice     BigInt
+  medianPrice  BigInt
+  minPrice     BigInt
+  maxPrice     BigInt
+  sampleSize   Int
+  computedAt   DateTime @default(now())
+
+  @@index([vehicleId, year, region])
+}

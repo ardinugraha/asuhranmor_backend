@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
